@@ -7,6 +7,25 @@ html = open(os.path.join(base, "anim.html"), encoding="utf-8").read().replace("_
 open(os.path.join(base, "anim_built.html"), "w", encoding="utf-8").write(html)
 
 mode = sys.argv[1]  # "preview" or "video"
+
+def bauplan():
+    """Legt die fertige Animationsseite samt eigenen Bildern/Skripten auf den Branch "bauplan" (nicht main).
+    Laeuft erst nach dem Rendern, aendert nichts am Video; jeder Fehler wird ignoriert."""
+    import re, shutil, tempfile, datetime, zoneinfo
+    try:
+        if re.search(r"sk_[0-9a-f]{20}|xi-api-key", html): return
+        now = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Berlin")); name = now.strftime("%Y-%m-%d") + ("" if now.hour < 12 else "-abend")
+        url = os.environ.get("BAUPLAN_REPO", "https://github.com/SafeRail-AI/haarklartext-videos"); d = tempfile.mkdtemp(); q = os.path.join(d, name); os.makedirs(q)
+        shutil.copy(os.path.join(base, "anim_built.html"), os.path.join(q, "anim.html"))
+        for r, _, fs in os.walk(base):
+            for f in fs:
+                p = os.path.join(r, f)
+                if f.lower().endswith((".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".css", ".ttf", ".woff2")) and f in html and os.path.getsize(p) < 15e6:
+                    z = os.path.join(q, os.path.relpath(p, base)); os.makedirs(os.path.dirname(z), exist_ok=True); shutil.copy(p, z)
+        g = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com", *a], check=True, timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        g("init", "-q"); g("add", "-A"); g("commit", "-qm", "Bauplan " + name); g("push", "-q", "-f", url, "HEAD:refs/heads/bauplan/" + name)
+    except Exception:
+        pass
 FPS = 30
 
 with sync_playwright() as p:
@@ -34,12 +53,5 @@ with sync_playwright() as p:
                 print("frame", i, "/", n, flush=True)
         ff.stdin.close(); ff.wait()
         print("done", n)
-        try:  # Bauplan (anim_built.html) in die Metadaten legen; aendert Bild und Laenge nicht, Fehler werden ignoriert
-            import base64, zlib
-            v = os.path.join(base, "video_silent.mp4"); t = os.path.join(base, "video_tmp.mp4"); m = os.path.join(base, "meta.txt")
-            open(m, "w").write(";FFMETADATA1\ncomment=" + base64.urlsafe_b64encode(zlib.compress(html.encode("utf-8"), 9)).decode().replace("=", "\\=") + "\n")
-            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v, "-i", m, "-map", "0:v", "-map_metadata", "1", "-c", "copy", t])
-            if r.returncode == 0 and os.path.getsize(t) > .9 * os.path.getsize(v): os.replace(t, v)
-        except Exception:
-            pass
     b.close()
+bauplan()
