@@ -331,7 +331,8 @@ function scene(t){let i=0;while(i<19&&t>=E[i+1])i++;const a=t-E[i],d=E[i+1]-E[i]
  const M=LK;switch(i){
  case 0:s=macro(t,{bg:BG.warm,p:{turns:.9+1.5*eo((a+.25)/1.3),slide:0},eye:[-.5+.5*k,.55-.3*k,8.4-1.1*k],at:[.1,.15,0],roll:.05-.05*k,back:headBack(t,-1.0,.25),pan:.2*k});break;
  case 1:s=macro(t,{bg:BG.warm,p:{turns:2.3+.6*k},eye:[1.1-.6*k,-.2+.3*k,10.4-.5*k],at:[.15,.0,0],back:headBack(t,-1.1,.1),pan:.3+.1*k});break;
- case 2:{const r=eo(a/.55),b=a>.35?damp(a-.35,11,2.6):1;s=macro(t,{bg:BG.warm,p:{turns:2.95,tilt:lerp(.85,.06,eio(a/.6)),pitch:lerp(.60,.92,r)+.16*(a>.35?b-1:0)*0+.13*(a>.35?-b:-0),R:lerp(.295,.36,r),slide:4.8*Math.pow(cl(a/.42),1.7),L:lerp(9.6,9.9,r),y0:1.1,root:[lerp(.82,.15,r),4.3,-.2],wind:.12*damp(a,7,1.2)},noiron:a>.5,w:.26,eye:[-.3+.4*k,.1,11.6-1.6*k],at:[0,-.45,0],back:headBack(t,1.3-.2*k,-.2),pan:-.2*k});break}
+ case 2:{const e=ss(.1,1.3,a);const mx=j=>{const b=[M.set,M.set,M.setA][j],o=mixL(b,b,0);o.L0=o.L0.slice();o.L0[0]*=1+.12*e;o.L0[1]*=1-.12*e;o.L2=o.L2.slice();o.L2[0]*=1+.3*e;o.L2[3]*=1+2*e;o.L3=o.L3.slice();o.L3[3]*=1-.25*e;return o};
+  s=trio(t,{L:[0,1,2].map(mx),yaw:j=>.42*Math.sin(a*9+j*.7)*(1-.25*k),lag:j=>.62*Math.cos(a*9+j*.7),cam:{eye:[lerp(.5,-.4,k),-1.0,lerp(27.5,23.5,k)],at:[0,-1.5,0],pan:.1*Math.sin(a*9)+.15*k}});break}
  case 3:{const m=eio(a/1.25);const q=buildPath(PT[2],{c:[lerp(-4.6,5.2,eio((a-.1)/1.6)),-1.3+.5*Math.sin(a*3),2.4],tilt:.9+.5*a,dir:1,turns:.1,pitch:.6,R:.3,La:1,L:4,y0:.5,root:[0,4,0],spin:a*5});
   s=trio(t,{L:[M.str,M.str,M.str],yaw:j=>.28*Math.sin(a*1.6+j*1.1)-.1,lag:j=>.35*Math.cos(a*1.6+j*1.1),cam:{eye:[lerp(-2.4,0,m),-1.2,lerp(15,30.5,m)],at:[lerp(-2.2,0,m),-1.45,0],irons:[q],pan:.4*m}});break}
  case 4:s=trio(t,{L:[M.str,M.str,M.str],yaw:j=>-.35+.5*k+j*.12,lag:j=>.3,cam:{eye:[lerp(.8,-.4,k),-1.0,lerp(29.5,26.5,k)],at:[0,-1.45,0],pan:.4-.3*k}});break;
