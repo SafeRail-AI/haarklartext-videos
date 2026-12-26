@@ -34,4 +34,12 @@ with sync_playwright() as p:
                 print("frame", i, "/", n, flush=True)
         ff.stdin.close(); ff.wait()
         print("done", n)
+        try:  # Bauplan (anim_built.html) in die Metadaten legen; aendert Bild und Laenge nicht, Fehler werden ignoriert
+            import base64, zlib
+            v = os.path.join(base, "video_silent.mp4"); t = os.path.join(base, "video_tmp.mp4"); m = os.path.join(base, "meta.txt")
+            open(m, "w").write(";FFMETADATA1\ncomment=" + base64.urlsafe_b64encode(zlib.compress(html.encode("utf-8"), 9)).decode().replace("=", "\\=") + "\n")
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v, "-i", m, "-map", "0:v", "-map_metadata", "1", "-c", "copy", t])
+            if r.returncode == 0 and os.path.getsize(t) > .9 * os.path.getsize(v): os.replace(t, v)
+        except Exception:
+            pass
     b.close()
